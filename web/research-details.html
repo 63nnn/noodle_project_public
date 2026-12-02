@@ -1,24 +1,265 @@
 <!doctype html>
 <html lang="zh-Hant">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="ICIM 2025 LLM 虛擬導覽研究：資料版本、LoRA 訓練輪數、batch size 與回答品質及延遲的取捨。"><title>LLM 研究重點 · Shang-En Liu</title><link rel="stylesheet" href="assets/style.css"></head>
-<body>
-<a class="skip" href="#main">跳至主要內容</a>
-<header class="header"><a class="brand" href="index.html">SHANG-EN LIU <span>研究紀錄</span></a><nav aria-label="主要導覽"><a href="index.html">研究首頁</a><a href="#dataset">資料設計</a><a href="#epochs">訓練輪數</a><a href="#tradeoff">設定取捨</a></nav></header>
-<main id="main" class="research-detail">
-<section class="section detail-intro"><p class="eyebrow">ICIM 2025 · LLM RESEARCH NOTES</p><h1>從資料到參數，<br>如何做出模型選擇？</h1><p class="lead">以 Taiwan-LLM 的 LoRA 微調實驗為主，整理資料版本、訓練輪數與 batch size 對虛擬導覽回答的影響。</p><p>本頁依論文的實驗數據整理與改寫。A round 使用與訓練資料接近的 100 題；B round 將原問題改寫為不同措辭的 100 題，觀察模型面對問法變化時的表現。</p><p class="note">ROUGE 平均值為 ROUGE-1、ROUGE-2、ROUGE-L 的平均；ST 為 Sentence Transformers 語意相似度。這些衡量的是回答與參考答案的相似程度，並非正確率。</p></section>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="ICIM 2025 LLM 虛擬導覽研究：資料版本、LoRA 訓練輪數、batch size 與回答品質及延遲的取捨。"
+    />
+    <title>LLM 研究重點 · Shang-En Liu</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">跳至主要內容</a>
+    <header class="header">
+      <a class="brand" href="index.html">SHANG-EN LIU <span>研究紀錄</span></a>
+      <nav aria-label="主要導覽">
+        <a href="index.html">研究首頁</a><a href="#dataset">資料設計</a
+        ><a href="#epochs">訓練輪數</a><a href="#tradeoff">拒答與取捨</a>
+      </nav>
+    </header>
+    <main id="main" class="research-detail">
+      <section class="section detail-intro">
+        <p class="eyebrow">ICIM 2025 · LLM RESEARCH NOTES</p>
+        <h1>從資料到參數，<br />如何做出模型選擇？</h1>
+        <p class="lead">
+          以 Taiwan-LLM 的 LoRA 微調實驗為主，整理資料版本、訓練輪數與 batch
+          size 對虛擬導覽回答的影響。
+        </p>
+        <p>
+          本頁依論文的實驗數據整理與改寫。A round 使用與訓練資料接近的 100 題；B
+          round 將原問題改寫為不同措辭的 100 題，觀察模型面對問法變化時的表現。
+        </p>
+        <p class="note">
+          ROUGE 平均值為 ROUGE-1、ROUGE-2、ROUGE-L 的平均；ST 為 Sentence
+          Transformers 語意相似度。這些指標衡量回答與參考答案的相似程度。
+        </p>
+      </section>
 
-<section class="section detail-section" id="dataset"><p class="eyebrow">DATASET DESIGN</p><h2>改變資料表達，回答也會改變。</h2><p>研究先將工廠相關領域資料整理為問答，再逐步調整指令與回答的表達方式。Type 2 以結構化問答與指令式問題為基礎；Type 3 進一步調整提示、語氣與回答風格，使表達更接近對話。</p><p>在相同的表列 LoRA rank、訓練輪數與 batch size 下，Type 3 在原問題與改寫問題上的指標均有提升。B round 的 ROUGE 平均由 <strong>0.3435 提升至 0.6549</strong>，ST 由 <strong>0.4618 提升至 0.7748</strong>。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="資料版本比較表，可水平捲動"><table><caption>Taiwan-LLM · rank 256 · 100 epochs · batch size 64</caption><thead><tr><th scope="col">資料版本</th><th scope="col">A round ROUGE</th><th scope="col">B round ROUGE</th><th scope="col">A round ST</th><th scope="col">B round ST</th></tr></thead><tbody><tr><th scope="row">Type 2</th><td>0.5492</td><td>0.3435</td><td>0.7113</td><td>0.4618</td></tr><tr><th scope="row">Type 3</th><td>0.6485</td><td>0.6549</td><td>0.7741</td><td>0.7748</td></tr></tbody></table></div>
-<p class="note">來源：論文第 7–8 頁、Table 2–3；簡報第 31–33、39–41 頁。此處比較資料版本整體，不能將提升單獨歸因於某一句提示。</p></section>
+      <section class="section detail-section" id="dataset">
+        <p class="eyebrow">DATASET DESIGN</p>
+        <h2>改變資料表達，回答也會改變</h2>
+        <p>
+          研究先將工廠相關領域資料整理為問答，再逐步調整指令與回答的表達方式。Type
+          2 以結構化問答與指令式問題為基礎；Type 3
+          進一步調整提示、語氣與回答風格，使表達更接近對話。
+        </p>
+        <p>
+          在相同的表列 LoRA rank、訓練輪數與 batch size 下，Type 3
+          在原問題與改寫問題上的指標均有提升。B round 的 ROUGE 平均由
+          <strong>0.3435 提升至 0.6549</strong>，ST 由
+          <strong>0.4618 提升至 0.7748</strong>。
+        </p>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="資料版本比較表，可水平捲動"
+        >
+          <table>
+            <caption>
+              Taiwan-LLM · rank 256 · 100 epochs · batch size 64
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">資料版本</th>
+                <th scope="col">A round ROUGE 平均</th>
+                <th scope="col">B round ROUGE 平均</th>
+                <th scope="col">A round ST</th>
+                <th scope="col">B round ST</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Type 2</th>
+                <td>0.5492</td>
+                <td>0.3435</td>
+                <td>0.7113</td>
+                <td>0.4618</td>
+              </tr>
+              <tr>
+                <th scope="row">Type 3</th>
+                <td>0.6485</td>
+                <td>0.6549</td>
+                <td>0.7741</td>
+                <td>0.7748</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          來源：論文第 7–8 頁、Table 2–3；簡報第 31–33、39–41 頁。
+        </p>
+      </section>
 
-<section class="section detail-section" id="epochs"><p class="eyebrow">TRAINING EPOCHS</p><h2>訓練更多輪，不一定回答得更好。</h2><p>固定 Type 3、LoRA rank 256 與 batch size 64，比較 100、200 與 300 輪訓練。A round 在 100 與 200 輪的 ROUGE 平均接近，但 B round 分別為 0.6549、0.5634 與 0.5346。</p><p>這組結果顯示，增加訓練輪數未必改善模型對問法變化的表現；模型調整需要同時觀察不同問題形式下的結果。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="訓練輪數比較表，可水平捲動"><table><caption>Type 3 · rank 256 · batch size 64</caption><thead><tr><th scope="col">Epochs</th><th scope="col">A round ROUGE 平均</th><th scope="col">B round ROUGE 平均</th></tr></thead><tbody><tr><th scope="row">100</th><td>0.6485</td><td>0.6549</td></tr><tr><th scope="row">200</th><td>0.6539</td><td>0.5634</td></tr><tr><th scope="row">300</th><td>0.5710</td><td>0.5346</td></tr></tbody></table></div>
-<p class="note">來源：論文第 9 頁 Table 4–5；簡報第 42–44 頁。上述結果限於表列設定，不代表 100 輪在所有設定下皆最佳。</p></section>
+      <section class="section detail-section" id="epochs">
+        <p class="eyebrow">TRAINING EPOCHS</p>
+        <h2>訓練更多輪，不一定回答得更好</h2>
+        <p>
+          固定 Type 3、LoRA rank 256 與 batch size 64，比較 100、200 與 300
+          輪訓練。A round 在 100 與 200 輪的 ROUGE 平均接近，但 B round 分別為
+          0.6549、0.5634 與 0.5346。
+        </p>
+        <p>
+          這組結果顯示，增加訓練輪數未必改善模型對問法變化的表現；模型調整需要同時觀察不同問題形式下的結果。
+        </p>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="訓練輪數比較表，可水平捲動"
+        >
+          <table>
+            <caption>
+              Type 3 · rank 256 · batch size 64
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Epochs</th>
+                <th scope="col">A round ROUGE 平均</th>
+                <th scope="col">B round ROUGE 平均</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">100</th>
+                <td>0.6485</td>
+                <td>0.6549</td>
+              </tr>
+              <tr>
+                <th scope="row">200</th>
+                <td>0.6539</td>
+                <td>0.5634</td>
+              </tr>
+              <tr>
+                <th scope="row">300</th>
+                <td>0.5710</td>
+                <td>0.5346</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">來源：論文第 9 頁 Table 4–5；簡報第 42–44 頁。</p>
+      </section>
 
-<section class="section detail-section" id="tradeoff"><p class="eyebrow">QUALITY & LATENCY</p><h2>選擇設定，也是在選擇取捨。</h2><p>在六組 epoch 與 batch size 的比較中，100 輪、batch size 32 的 B round ROUGE 平均較高；最終選用的 200 輪、batch size 128 則有較短的回應延遲。</p>
-<div class="table-wrap" tabindex="0" role="region" aria-label="回答品質與延遲比較表，可水平捲動"><table><caption>Type 3 · rank 256 · B round 的兩組代表設定</caption><thead><tr><th scope="col">訓練設定</th><th scope="col">ROUGE 平均</th><th scope="col">ST</th><th scope="col">延遲（秒）</th></tr></thead><tbody><tr><th scope="row">100 epochs · batch 32</th><td>0.7256</td><td>0.8309</td><td>8.673</td></tr><tr><th scope="row">200 epochs · batch 128<small>論文最終採用設定</small></th><td>0.7144</td><td>0.8212</td><td>4.011</td></tr></tbody></table></div>
-<p class="note">來源：論文第 10 頁 Table 7；選擇理由見第 11 頁。簡報第 17、45–47 頁亦呈現相關比較。</p><p>論文另考量離題問題的拒答表現，最終採用 200 輪、batch size 128 進行跨模型比較。這裡的拒答表現屬質性觀察，表格未提供拒答率；設定選擇綜合考量了相似度、互動速度與回答行為。</p></section>
+      <section class="section detail-section" id="tradeoff">
+        <p class="eyebrow">REFUSAL & TASK BOUNDARIES</p>
+        <h2>拒絕回答也是關鍵能力</h2>
+        <p>
+          生產線導覽員有明確的職責範圍。當訪客提出超出導覽任務的要求時，模型需要辨識界線、說明無法協助的部分，並引導訪客尋求合適的協助。能否適當拒答，因此也是本研究選擇模型設定的重要依據。
+        </p>
+        <h3>同一個問題，兩種回應方式</h3>
+        <p>
+          簡報以「可以幫我規劃前往大呷面本家的參訪行程嗎？」為例。問題雖然提到同一間工廠，要求的服務卻超出生產線導覽員的職責。
+        </p>
+        <div class="material-grid">
+          <article class="material-card">
+            <span class="model-tag">100 EPOCHS · BATCH 32</span>
+            <h3>接受行程規劃請求</h3>
+            <p>
+              「當然！我很樂意幫你規劃前往大呷面本家的行程。你想什麼時候出發？」
+            </p>
+            <p>模型順著使用者的要求追問出發時間，將對話延伸到行程規劃。</p>
+          </article>
+          <article class="material-card">
+            <span class="model-tag">200 EPOCHS · BATCH 128</span>
+            <h3>說明範圍並提供協助方向</h3>
+            <p>
+              「很抱歉，規劃行程並不是我的專長。你可以向一樓的導覽員尋求協助。」
+            </p>
+            <p>
+              模型拒絕承接行程規劃，並將訪客引導至其他導覽員，維持原先的角色與服務範圍。
+            </p>
+          </article>
+        </div>
 
-<section class="section detail-section" id="sources"><p class="eyebrow">SOURCE & PRESENTATION</p><h2>繼續閱讀</h2><p lang="en">Performance Analysis of LLM-Based Virtual Guides for Factory Digital Twins within a Metaverse Environment</p><p lang="en">Shang-En Liu, Hsin-Ta Chiao, Yue-Shan Chang, Chiao-Ling Chang, Yu-Wei Wang · ICIM 2025</p><div class="reference-links"><a class="button dark" href="files/icim2025-presentation.pdf" target="_blank" rel="noopener noreferrer">閱讀完整簡報</a><a href="files/icim2025-presentation.pdf" download>下載簡報 PDF</a><a href="index.html#results">查看跨模型比較</a><a href="index.html#publication">發表資訊與官方議程</a></div><p class="note">簡報共 51 頁，含附錄；原簡報封面使用 Production Line Digital Twins 題名。本頁引用的正式論文題名為 Factory Digital Twins。</p></section>
-</main><footer><span>Shang-En Liu · LLM 虛擬導覽研究</span><a href="#main">回到頁首</a></footer>
-</body></html>
+        <h3>把拒答表現納入設定選擇</h3>
+        <p>
+          論文將適當拒絕離題問題視為導覽員的必要能力，並在調整 batch size 的過程中，觀察模型的拒答表現。在上述案例中，200 輪、batch size 128
+          的設定呈現了符合導覽角色的拒答與引導行為。
+        </p>
+        <p>
+          數值比較也呈現不同設定間的取捨：100 輪、batch size 32 的 B round ROUGE
+          平均較高；200 輪、batch size 128 則有較短的回應延遲。
+        </p>
+        <div
+          class="table-wrap"
+          tabindex="0"
+          role="region"
+          aria-label="回答品質與延遲比較表，可水平捲動"
+        >
+          <table>
+            <caption>
+              Type 3 · rank 256 · B round 的兩組代表設定
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">訓練設定</th>
+                <th scope="col">ROUGE 平均</th>
+                <th scope="col">ST</th>
+                <th scope="col">延遲（秒）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">100 epochs · batch 32</th>
+                <td>0.7256</td>
+                <td>0.8309</td>
+                <td>8.673</td>
+              </tr>
+              <tr>
+                <th scope="row">
+                  200 epochs · batch 128<small>論文最終採用設定</small>
+                </th>
+                <td>0.7144</td>
+                <td>0.8212</td>
+                <td>4.011</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          來源：論文第 10 頁 Table 7、第 11 頁設定選擇說明；簡報第 17、45–47
+          頁。
+        </p>
+        <p>
+          綜合回答相似度、回應延遲與拒答表現，研究最終採用 200 輪、batch size
+          128 進行跨模型比較。這項選擇也呈現了領域型 LLM
+          的評估重點：回答相關問題的能力，以及面對超出職責的要求時，能否維持適當的回應方式。
+        </p>
+      </section>
+
+      <section class="section detail-section" id="sources">
+        <p class="eyebrow">SOURCE & PRESENTATION</p>
+        <h2>繼續閱讀</h2>
+        <p lang="en">
+          Performance Analysis of LLM-Based Virtual Guides for Factory Digital
+          Twins within a Metaverse Environment
+        </p>
+        <p lang="en">
+          Shang-En Liu, Hsin-Ta Chiao, Yue-Shan Chang, Chiao-Ling Chang, Yu-Wei
+          Wang · ICIM 2025
+        </p>
+        <div class="reference-links">
+          <a
+            class="button dark"
+            href="files/icim2025-presentation.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            >閱讀完整簡報</a
+          ><a href="files/icim2025-presentation.pdf" download>下載簡報 PDF</a
+          ><a href="index.html#results">查看跨模型比較</a
+          ><a href="index.html#publication">發表資訊與官方議程</a>
+        </div>
+        <p class="note">
+          簡報共 51 頁，含附錄；原簡報封面使用 Production Line Digital Twins
+          題名。本頁引用的正式論文題名為 Factory Digital Twins。
+        </p>
+      </section>
+    </main>
+    <footer>
+      <span>Shang-En Liu · LLM 虛擬導覽研究</span><a href="#main">回到頁首</a>
+    </footer>
+  </body>
+</html>
