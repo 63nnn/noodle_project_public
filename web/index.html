@@ -10,7 +10,7 @@
 </head>
 <body>
   <a class="skip" href="#main">跳至主要內容</a>
-  <header class="header"><a class="brand" href="#">SHANG-EN LIU <span>研究紀錄</span></a><nav aria-label="主要導覽"><a href="#research">研究</a><a href="#results">結果</a><a href="#publication">發表與來源</a></nav></header>
+  <header class="header"><a class="brand" href="#">SHANG-EN LIU <span>研究紀錄</span></a><nav aria-label="主要導覽"><a href="#research">研究</a><a href="#results">結果</a><a href="#materials">研究資料</a><a href="#publication">發表與來源</a></nav></header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-inner"><p class="eyebrow">ICIM 2025 · LLM / VIRTUAL GUIDES</p>
@@ -31,6 +31,15 @@
     </section>
 
     <section class="results" id="results"><div class="section"><p class="eyebrow">SELECTED RESULTS</p><div class="results-heading"><h2>回答品質與速度，<br>需要一起衡量。</h2><p>以下摘錄論文 Table 9 中三組代表設定的 B round 結果。各模型的資料形式與調整方式不同，並非相同訓練條件的比較。</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="模型結果比較表，可水平捲動"><table><caption>B round · 改寫問題測試</caption><thead><tr><th scope="col">模型與設定</th><th scope="col">ROUGE 平均值</th><th scope="col">語意相似度 ST</th><th scope="col">延遲（秒）</th></tr></thead><tbody><tr><th scope="row">Gemini 1.5 Pro<small>Type 3 · Few-shot</small></th><td><span class="bar" style="--score:94.48%"></span>0.9448</td><td>0.9632</td><td>3.330</td></tr><tr><th scope="row">GPT-4o-mini<small>Type 4 · 50 epochs</small></th><td><span class="bar" style="--score:84.01%"></span>0.8401</td><td>0.9111</td><td>1.027</td></tr><tr><th scope="row">Taiwan-LLM<small>Type 3 · rank 256 · 200 epochs · batch 128</small></th><td><span class="bar" style="--score:71.44%"></span>0.7144</td><td>0.8212</td><td>4.011</td></tr></tbody></table></div><p class="note">來源：論文第 11 頁 Table 9。ROUGE 平均值為 ROUGE-1、ROUGE-2、ROUGE-L 的平均；ST 為 Sentence Transformers 評估值。</p><div class="findings"><article><h3>內容品質</h3><p>在此任務與設定中，Gemini 的上述相似度指標較高；	人工評估中，其資訊完整度也獲得較高評分。</p></article><article><h3>互動速度</h3><p>上表列設定下的 GPT-4o-mini 設定回覆較快。選擇導覽模型時，需同時考量回答內容與等待時間。</p></article><article><h3>實驗啟發</h3><p>資料表達、提示方式與模型設定都會影響評估。自動化分數需搭配人工判讀，才能理解實際使用體驗。</p></article></div></div></section>
+
+    <section class="section materials" id="materials">
+      <p class="eyebrow">RESEARCH MATERIALS</p>
+      <h2>從實驗細節，理解研究中的選擇。</h2>
+      <div class="material-grid">
+        <article class="material-card"><span class="model-tag">LLM RESEARCH NOTES</span><h3>資料設計、參數實驗與模型取捨</h3><p>資料版本調整後，改寫問題的 ROUGE 平均由 0.3435 提升至 0.6549。進一步比較訓練輪數與 batch size，觀察回答品質與延遲如何改變。</p><a class="button dark" href="research-details.html">閱讀 LLM 研究重點</a><p class="note">依論文 Table 2–7 整理，附設定、數據與來源頁碼。</p></article>
+        <article class="material-card"><a href="files/icim2025-presentation.pdf" target="_blank" rel="noopener noreferrer" aria-label="開啟 ICIM 2025 發表簡報 PDF"><img class="presentation-cover" src="assets/presentation-cover.png" alt="ICIM 2025 英文發表簡報封面" width="800" height="450" loading="lazy"></a><h3>ICIM 2025 發表簡報</h3><p>完整保留原簡報與附錄，共 51 頁，涵蓋資料設計、LoRA 實驗、跨模型比較及人工評估。</p><div class="reference-links"><a class="button dark" href="files/icim2025-presentation.pdf" target="_blank" rel="noopener noreferrer">閱讀簡報 PDF</a><a href="files/icim2025-presentation.pdf" download>下載簡報（PDF · 1.5 MB）</a></div><p class="note">PDF 保留原簡報題名與內容；正式論文題名見下方發表資訊。</p></article>
+      </div>
+    </section>
 
     <section class="section publication" id="publication"><p class="eyebrow">PUBLICATION & REFERENCES</p><h2>發表資訊與延伸閱讀</h2><article class="citation"><span class="model-tag">ICIM 2025 · CONFERENCE PRESENTATION</span><h3 lang="en">Performance Analysis of LLM-Based Virtual Guides for Factory Digital Twins within a Metaverse Environment</h3><p lang="en"><strong>Shang-En Liu</strong>, Hsin-Ta Chiao, Yue-Shan Chang, Chiao-Ling Chang, Yu-Wei Wang</p><p>The 36th International Conference on Information Management<br>2025 年 5 月 16 日 · 國立臺北大學三峽校區</p><div class="reference-links"><a class="button dark" href="https://icim2025c.gm.ntpu.edu.tw/program" target="_blank" rel="noopener noreferrer">官方議程與摘要集</a><a href="https://drive.google.com/file/d/1curTIbQKZS5HLDkMidkFTXtsVsUmadV6/view" target="_blank" rel="noopener noreferrer">查看詳細議程</a></div><p class="note">議程查找：IS/ISS3 場次、論文編號 151。也可搜尋題名或 Shang-En Liu。上述為研討會發表資訊，不代表出版社論文集已正式出版。</p></article></section>
   </main><footer><span>Shang-En Liu · LLM 虛擬導覽研究</span><a href="#main">回到頁首</a></footer>
